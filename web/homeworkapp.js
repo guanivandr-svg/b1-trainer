@@ -101,6 +101,8 @@ function hwPrint(h) {
 }
 
 /* ───────── загрузка нового PDF ───────── */
+const HW_INBOX_CODE = "B1INBX";
+
 function hwFileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -125,9 +127,10 @@ async function hwUpload(file) {
   try { b64 = await hwFileToBase64(file); }
   catch (e) { showToast("Не удалось прочитать файл"); return; }
 
-  // код нужен, чтобы файл нашёл агент: без кода создаём его молча
+  // файл кладём в общий inbox («B1INBX») — его забирает ассистент,
+  // код синхронизации прогресса для этого не нужен
   if (!state.sync || !state.sync.code) state.sync = { code: newSyncCode(), lastAt: 0 };
-  const code = state.sync.code;
+  const code = (typeof HW_INBOX_CODE !== "undefined" && HW_INBOX_CODE) || "B1INBX";
 
   // 1) локальный inbox на Mac (если приложение нативное)
   const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.inbox;
@@ -163,7 +166,7 @@ async function hwUpload(file) {
     state.uploads.unshift({ name: file.name, at: Date.now(), id: id, synced: uploaded });
   }
   save();
-  showToast(uploaded ? "Файл загружен. Напишите в чат: «разбери домашку»" : "Файл сохранён в inbox. Напишите в чат: «разбери домашку»");
+  showToast(uploaded ? "Файл загружен. Напишите в чат ассистенту: «разбери домашку»" : "Файл сохранён в inbox. Напишите в чат ассистенту: «разбери домашку»");
   render(true);
   if (uploaded) syncNow(true);
 }
@@ -191,7 +194,7 @@ function hwViewList() {
       <div class="up-ic">＋</div>
       <div>
         <div class="up-t">Загрузить домашку (PDF)</div>
-        <div class="up-s">PDF из Kami или другого листа. После загрузки напишите в чат «разбери домашку» — появится лист с правилами, тренировкой и письменной частью.</div>
+        <div class="up-s">PDF из Kami или другого листа. После загрузки напишите в наш чат ассистенту «разбери домашку» — лист появится здесь с правилами, тренировкой и письменной частью.</div>
       </div>
     </label>` : `<div class="upload mt" style="cursor:default">
       <div class="up-ic">＋</div>
@@ -204,7 +207,7 @@ function hwViewList() {
     ${uploads.length ? `<div class="sec-head"><h3>Ждут разбора</h3></div>
       <div class="list">${uploads.map(u => `<div class="lrow" style="cursor:default">
         <div class="num">PDF</div>
-        <div class="lt"><div class="t">${esc(u.name)}</div><div class="s">загружено ${new Date(u.at).toLocaleDateString("ru-RU")} · напишите в чат: «разбери домашку»</div></div>
+        <div class="lt"><div class="t">${esc(u.name)}</div><div class="s">загружено ${new Date(u.at).toLocaleDateString("ru-RU")} · напишите в наш чат: «разбери домашку»</div></div>
       </div>`).join("")}</div>` : ""}
 
     <div class="sec-head"><h3>Разобранные листы</h3><span class="small muted">${HOMEWORK.length}</span></div>
