@@ -1,4 +1,3 @@
-/* Адрес сервера синхронизации. На GitHub Pages серверной части нет,
-   поэтому синхронизация по коду отключена; перенос прогресса — файлом
-   («Статистика» → «Скачать копию прогресса» / «Загрузить копию»). */
-window.SYNC_BASE = "";
+/* Адрес сервера синхронизации и приёма домашки (Cloudflare Worker, бесплатный тариф).
+   Воркер раздаёт /api/sync и /api/homework (Durable Objects, SQLite). */
+window.SYNC_BASE = "https://b1-trainer.guanivandr.workers.dev";
