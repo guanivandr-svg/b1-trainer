@@ -148,7 +148,15 @@ async function hwUpload(file) {
     } catch (e) { uploaded = false; }
   }
 
-  if (!bridge && !uploaded) { showToast("Не получилось отправить — проверьте интернет"); return; }
+  if (!bridge && !uploaded) {
+    showToast(
+      base
+        ? "Не получилось отправить — проверьте интернет"
+        : "Загрузка с сайта отключена (нет сервера). Откройте «Домашку» в приложении B1 Trainer на Mac — файл попадёт в inbox, — или просто пришлите PDF в чат.",
+      6000
+    );
+    return;
+  }
 
   state.uploads = state.uploads || [];
   if (!state.uploads.some(u => u.name === file.name)) {
@@ -161,6 +169,10 @@ async function hwUpload(file) {
 }
 
 /* ───────── вью ───────── */
+function hwCanUpload() {
+  const bridge = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.inbox);
+  return bridge || !!syncBase();
+}
 function hwView(r) {
   if (r === "hwset") return hwViewSet(route.id);
   if (r === "hwexport") return hwViewExport(route.id);
@@ -174,14 +186,20 @@ function hwViewList() {
     <h1>Домашка</h1>
     <p class="lead">Загрузите сюда лист из Kami — я разберу его на правила, тренировку и письменные ответы с образцами.</p>
 
-    <label class="upload mt" data-act="hwpick">
+    ${hwCanUpload() ? `<label class="upload mt" data-act="hwpick">
       <input type="file" id="hwfile" accept="application/pdf,image/*" hidden>
       <div class="up-ic">＋</div>
       <div>
         <div class="up-t">Загрузить домашку (PDF)</div>
         <div class="up-s">PDF из Kami или другого листа. После загрузки напишите в чат «разбери домашку» — появится лист с правилами, тренировкой и письменной частью.</div>
       </div>
-    </label>
+    </label>` : `<div class="upload mt" style="cursor:default">
+      <div class="up-ic">＋</div>
+      <div>
+        <div class="up-t">Загрузить домашку (PDF)</div>
+        <div class="up-s">В этой версии (браузер/телефон) загрузка файла отключена — сервера больше нет. Откройте «Домашку» в приложении B1 Trainer на Mac (файл попадёт в inbox) или пришлите PDF в чат — я разберу его и добавлю сюда.</div>
+      </div>
+    </div>`}
 
     ${uploads.length ? `<div class="sec-head"><h3>Ждут разбора</h3></div>
       <div class="list">${uploads.map(u => `<div class="lrow" style="cursor:default">
