@@ -1,0 +1,14 @@
+# локальное и генерируемое
+.netlify
+.wrangler
+node_modules
+build
+shots
+homework/inbox
+b1-trainer-web.zip
+cf
+wrangler.toml
+netlify.toml
+package.json
+package-lock.json
+netlify
