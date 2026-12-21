@@ -466,3 +466,10 @@ h2{font-size:17px;font-weight:640;letter-spacing:-.2px}
   display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);
   font-size:11px;color:var(--dim);background:rgba(255,255,255,.03);margin-left:4px;
 }
+
+
+/* iOS 26 standalone: 100dvh короче экрана на верхний инсет → полоса под нижним меню.
+   В standalone берём 100vh (полная высота экрана). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  #app { height: 100vh; }
+}

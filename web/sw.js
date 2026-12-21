@@ -1,5 +1,5 @@
 /* Офлайн-кэш приложения. Меняйте версию при обновлении файлов. */
-const CACHE = "b1-trainer-v17";
+const CACHE = "b1-trainer-v18";
 const ASSETS = [
   "./",
   "./index.html",
