@@ -1,5 +1,5 @@
 /* Офлайн-кэш приложения. Меняйте версию при обновлении файлов. */
-const CACHE = "b1-trainer-v16";
+const CACHE = "b1-trainer-v17";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,11 +34,16 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // переводы в кэш не кладём
 
+  // network-first: онлайн всегда свежая версия, офлайн — из кэша
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+    fetch(e.request).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      }
       return res;
-    }).catch(() => caches.match("./index.html")))
+    }).catch(() =>
+      caches.match(e.request).then(hit => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined))
+    )
   );
 });
